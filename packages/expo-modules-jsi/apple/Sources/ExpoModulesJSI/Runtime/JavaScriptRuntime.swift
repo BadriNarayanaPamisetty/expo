@@ -438,11 +438,11 @@ open class JavaScriptRuntime: Equatable, Identifiable, @unchecked Sendable {
 
   // MARK: - Creating functions
 
-  /// The closure of a synchronous host function. It gets `this` as a borrowed ``JavaScriptUnownedValue``,
+  /// The closure of a synchronous host function. It gets `this` as a borrowed ``JavaScriptBorrowedValue``,
   /// the arguments, the engine's result slot and the runtime of the call. It writes its result into the
   /// slot, for example with ``JavaScriptEncodable/encode(_:into:in:)``, instead of returning a
   /// ``JavaScriptValue``. The slot takes at most one write (see ``JavaScriptValue/Slot``), and without a
-  /// write the function returns `undefined`. Promote `this` with ``JavaScriptUnownedValue/copied(in:)``
+  /// write the function returns `undefined`. Promote `this` with ``JavaScriptBorrowedValue/copied(in:)``
   /// when an owning value is needed.
   ///
   /// The closure gets the runtime, so it doesn't need to capture it: the runtime owns its host functions,
@@ -450,7 +450,7 @@ open class JavaScriptRuntime: Equatable, Identifiable, @unchecked Sendable {
   /// release of the runtime slower.
   public typealias HostFunctionClosure =
     @JavaScriptActor (
-      _ this: borrowing JavaScriptUnownedValue,
+      _ this: borrowing JavaScriptBorrowedValue,
       _ arguments: consuming JavaScriptValuesBuffer,
       _ result: borrowing JavaScriptValue.Slot,
       _ runtime: borrowing JavaScriptRuntime
@@ -531,7 +531,7 @@ open class JavaScriptRuntime: Equatable, Identifiable, @unchecked Sendable {
   /// the result slot nor the runtime, and it skips writing the result.
   public typealias VoidFunctionClosure =
     @JavaScriptActor (
-      _ this: borrowing JavaScriptUnownedValue,
+      _ this: borrowing JavaScriptBorrowedValue,
       _ arguments: consuming JavaScriptValuesBuffer
     ) throws -> Void
 
@@ -541,7 +541,7 @@ open class JavaScriptRuntime: Equatable, Identifiable, @unchecked Sendable {
   public func createFunction(_ name: String, _ function: sending @escaping VoidFunctionClosure) -> JavaScriptFunction {
     return createHostFunction(name) {
       (
-        this: borrowing JavaScriptUnownedValue,
+        this: borrowing JavaScriptBorrowedValue,
         arguments: consuming JavaScriptValuesBuffer,
         result: borrowing JavaScriptValue.Slot,
         runtime: borrowing JavaScriptRuntime
@@ -571,10 +571,10 @@ open class JavaScriptRuntime: Equatable, Identifiable, @unchecked Sendable {
   /// asynchronous body (``AsyncFunctionBody``). Decode `this` and the arguments here and capture
   /// only decoded values in the returned body: both parameters are valid only for the host call, so
   /// nothing JSI-owned may cross the asynchronous boundary. Promote `this` with
-  /// ``JavaScriptUnownedValue/copied(in:)`` when an owning value is needed.
+  /// ``JavaScriptBorrowedValue/copied(in:)`` when an owning value is needed.
   public typealias AsyncFunctionClosure =
     @JavaScriptActor (
-      _ this: borrowing JavaScriptUnownedValue,
+      _ this: borrowing JavaScriptBorrowedValue,
       _ arguments: consuming JavaScriptValuesBuffer
     ) throws -> AsyncFunctionBody
 
@@ -1025,7 +1025,7 @@ private func createFunctionClosure(
     // closure boundary through a heap-allocated `JavaScriptRef` (Swift 6.2 rejects capturing a
     // `~Copyable` value in the escaping closure that `withoutActuallyEscaping` synthesizes). Those are
     // read-only call-scoped inputs, so capturing them through `UncheckedSendable` is sound. `this` is
-    // lent as a `JavaScriptUnownedValue` that points straight at the C++-owned slot.
+    // lent as a `JavaScriptBorrowedValue` that points straight at the C++-owned slot.
     //
     // The result slot is the default-constructed `jsi::Value` of `createHostFunction`, which owns
     // nothing, so a value can be constructed in it, and the C++ caller destroys it after the call.
@@ -1037,7 +1037,7 @@ private func createFunctionClosure(
       return JavaScriptActor.assumeIsolated {
         return forwardingSwiftErrorsToJS(runtime: runtime) {
           let arguments = JavaScriptValuesBuffer(runtime, start: argumentsPtr.value, count: argumentsCount)
-          let thisValue = JavaScriptUnownedValue(runtime.pointee, thisPtr.value)
+          let thisValue = JavaScriptBorrowedValue(runtime.pointee, thisPtr.value)
           try context.call(thisValue, consume arguments, JavaScriptValue.Slot(resultPtr.value), runtime)
         }
       }

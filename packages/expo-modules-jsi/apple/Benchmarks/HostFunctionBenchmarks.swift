@@ -23,14 +23,14 @@ extension JSIBenchmarks {
   /// Same as `noop result-slot host function`, but through the `Void` closure form, which gets no
   /// result slot.
   @Test
-  func `noop void unowned-this host function`() async throws {
+  func `noop void borrowed-this host function`() async throws {
     try await benchmarkCase { runtime in
       let fn = runtime.createFunction("noop") {
-        (this: borrowing JavaScriptUnownedValue, arguments: consuming JavaScriptValuesBuffer) in
+        (this: borrowing JavaScriptBorrowedValue, arguments: consuming JavaScriptValuesBuffer) in
       }
       runtime.global().setProperty("benchFn", value: fn)
       let driver = try runtime.eval("(function(n) { for (var i = 0; i < n; i++) benchFn(); })").getFunction()
-      try benchmark("host function: noop void unowned-this", runtime: runtime) { iterations in
+      try benchmark("host function: noop void borrowed-this", runtime: runtime) { iterations in
         _ = try driver.call(arguments: iterations)
       }
     }
@@ -80,13 +80,13 @@ extension JSIBenchmarks {
     try await benchmarkCase { runtime in
       let fn = runtime.createFunction("add") {
         (
-          this: borrowing JavaScriptUnownedValue,
+          this: borrowing JavaScriptBorrowedValue,
           arguments: consuming JavaScriptValuesBuffer,
           result: borrowing JavaScriptValue.Slot,
           runtime: borrowing JavaScriptRuntime
         ) in
-        let a = try Int?.decode(arguments.unownedValue(at: 0), in: runtime) ?? 0
-        let b = try Int?.decode(arguments.unownedValue(at: 1), in: runtime) ?? 0
+        let a = try Int?.decode(arguments.borrowedValue(at: 0), in: runtime) ?? 0
+        let b = try Int?.decode(arguments.borrowedValue(at: 1), in: runtime) ?? 0
         try Int.encode(a + b, into: result, in: runtime)
       }
       runtime.global().setProperty("benchFn", value: fn)
@@ -109,7 +109,7 @@ extension JSIBenchmarks {
     try await benchmarkCase { runtime in
       let fn = runtime.createFunction("noop") {
         (
-          this: borrowing JavaScriptUnownedValue,
+          this: borrowing JavaScriptBorrowedValue,
           arguments: consuming JavaScriptValuesBuffer,
           result: borrowing JavaScriptValue.Slot,
           runtime: borrowing JavaScriptRuntime
@@ -130,13 +130,13 @@ extension JSIBenchmarks {
     try await benchmarkCase { runtime in
       let fn = runtime.createFunction("add") {
         (
-          this: borrowing JavaScriptUnownedValue,
+          this: borrowing JavaScriptBorrowedValue,
           arguments: consuming JavaScriptValuesBuffer,
           result: borrowing JavaScriptValue.Slot,
           runtime: borrowing JavaScriptRuntime
         ) in
-        let a = try Int.decode(arguments.unownedValue(at: 0), in: runtime)
-        let b = try Int.decode(arguments.unownedValue(at: 1), in: runtime)
+        let a = try Int.decode(arguments.borrowedValue(at: 0), in: runtime)
+        let b = try Int.decode(arguments.borrowedValue(at: 1), in: runtime)
         try Int.encode(a + b, into: result, in: runtime)
       }
       runtime.global().setProperty("benchFn", value: fn)
@@ -154,13 +154,13 @@ extension JSIBenchmarks {
     try await benchmarkCase { runtime in
       let fn = runtime.createFunction("add") {
         (
-          this: borrowing JavaScriptUnownedValue,
+          this: borrowing JavaScriptBorrowedValue,
           arguments: consuming JavaScriptValuesBuffer,
           result: borrowing JavaScriptValue.Slot,
           runtime: borrowing JavaScriptRuntime
         ) in
-        let a = try Double.decode(arguments.unownedValue(at: 0), in: runtime)
-        let b = try Double.decode(arguments.unownedValue(at: 1), in: runtime)
+        let a = try Double.decode(arguments.borrowedValue(at: 0), in: runtime)
+        let b = try Double.decode(arguments.borrowedValue(at: 1), in: runtime)
         try Double.encode(a + b, into: result, in: runtime)
       }
       runtime.global().setProperty("benchFn", value: fn)
@@ -178,12 +178,12 @@ extension JSIBenchmarks {
     try await benchmarkCase { runtime in
       let fn = runtime.createFunction("isPositive") {
         (
-          this: borrowing JavaScriptUnownedValue,
+          this: borrowing JavaScriptBorrowedValue,
           arguments: consuming JavaScriptValuesBuffer,
           result: borrowing JavaScriptValue.Slot,
           runtime: borrowing JavaScriptRuntime
         ) in
-        let a = try Int.decode(arguments.unownedValue(at: 0), in: runtime)
+        let a = try Int.decode(arguments.borrowedValue(at: 0), in: runtime)
         try Bool.encode(a > 0, into: result, in: runtime)
       }
       runtime.global().setProperty("benchFn", value: fn)
@@ -201,13 +201,13 @@ extension JSIBenchmarks {
     try await benchmarkCase { runtime in
       let fn = runtime.createFunction("concat") {
         (
-          this: borrowing JavaScriptUnownedValue,
+          this: borrowing JavaScriptBorrowedValue,
           arguments: consuming JavaScriptValuesBuffer,
           result: borrowing JavaScriptValue.Slot,
           runtime: borrowing JavaScriptRuntime
         ) in
-        let a = try String.decode(arguments.unownedValue(at: 0), in: runtime)
-        let b = try String.decode(arguments.unownedValue(at: 1), in: runtime)
+        let a = try String.decode(arguments.borrowedValue(at: 0), in: runtime)
+        let b = try String.decode(arguments.borrowedValue(at: 1), in: runtime)
         try String.encode(a + b, into: result, in: runtime)
       }
       runtime.global().setProperty("benchFn", value: fn)
@@ -229,13 +229,13 @@ extension JSIBenchmarks {
     try await benchmarkCase { runtime in
       let fn = runtime.createFunction("concat") {
         (
-          this: borrowing JavaScriptUnownedValue,
+          this: borrowing JavaScriptBorrowedValue,
           arguments: consuming JavaScriptValuesBuffer,
           result: borrowing JavaScriptValue.Slot,
           runtime: borrowing JavaScriptRuntime
         ) in
-        let a = try String.decode(arguments.unownedValue(at: 0), in: runtime)
-        let b = try String.decode(arguments.unownedValue(at: 1), in: runtime)
+        let a = try String.decode(arguments.borrowedValue(at: 0), in: runtime)
+        let b = try String.decode(arguments.borrowedValue(at: 1), in: runtime)
         try String.encode(a + b, into: result, in: runtime)
       }
       runtime.global().setProperty("benchFn", value: fn)
@@ -257,13 +257,13 @@ extension JSIBenchmarks {
     try await benchmarkCase { runtime in
       let fn = runtime.createFunction("concat") {
         (
-          this: borrowing JavaScriptUnownedValue,
+          this: borrowing JavaScriptBorrowedValue,
           arguments: consuming JavaScriptValuesBuffer,
           result: borrowing JavaScriptValue.Slot,
           runtime: borrowing JavaScriptRuntime
         ) in
-        let a = try String.decode(arguments.unownedValue(at: 0), in: runtime)
-        let b = try String.decode(arguments.unownedValue(at: 1), in: runtime)
+        let a = try String.decode(arguments.borrowedValue(at: 0), in: runtime)
+        let b = try String.decode(arguments.borrowedValue(at: 1), in: runtime)
         try String.encode(a + b, into: result, in: runtime)
       }
       runtime.global().setProperty("benchFn", value: fn)
@@ -281,13 +281,13 @@ extension JSIBenchmarks {
     try await benchmarkCase { runtime in
       let fn = runtime.createFunction("concat") {
         (
-          this: borrowing JavaScriptUnownedValue,
+          this: borrowing JavaScriptBorrowedValue,
           arguments: consuming JavaScriptValuesBuffer,
           result: borrowing JavaScriptValue.Slot,
           runtime: borrowing JavaScriptRuntime
         ) in
-        let a = try String.decode(arguments.unownedValue(at: 0), in: runtime)
-        let b = try String.decode(arguments.unownedValue(at: 1), in: runtime)
+        let a = try String.decode(arguments.borrowedValue(at: 0), in: runtime)
+        let b = try String.decode(arguments.borrowedValue(at: 1), in: runtime)
         try String.encode(a + b, into: result, in: runtime)
       }
       runtime.global().setProperty("benchFn", value: fn)
@@ -307,13 +307,13 @@ extension JSIBenchmarks {
     try await benchmarkCase { runtime in
       let fn = runtime.createFunction("concat") {
         (
-          this: borrowing JavaScriptUnownedValue,
+          this: borrowing JavaScriptBorrowedValue,
           arguments: consuming JavaScriptValuesBuffer,
           result: borrowing JavaScriptValue.Slot,
           runtime: borrowing JavaScriptRuntime
         ) in
-        let a = try String.decode(arguments.unownedValue(at: 0), in: runtime)
-        let b = try String.decode(arguments.unownedValue(at: 1), in: runtime)
+        let a = try String.decode(arguments.borrowedValue(at: 0), in: runtime)
+        let b = try String.decode(arguments.borrowedValue(at: 1), in: runtime)
         try String.encode(a + b, into: result, in: runtime)
       }
       runtime.global().setProperty("benchFn", value: fn)
@@ -333,13 +333,13 @@ extension JSIBenchmarks {
     try await benchmarkCase { runtime in
       let fn = runtime.createFunction("concat") {
         (
-          this: borrowing JavaScriptUnownedValue,
+          this: borrowing JavaScriptBorrowedValue,
           arguments: consuming JavaScriptValuesBuffer,
           result: borrowing JavaScriptValue.Slot,
           runtime: borrowing JavaScriptRuntime
         ) in
-        let a = try String.decode(arguments.unownedValue(at: 0), in: runtime)
-        let b = try String.decode(arguments.unownedValue(at: 1), in: runtime)
+        let a = try String.decode(arguments.borrowedValue(at: 0), in: runtime)
+        let b = try String.decode(arguments.borrowedValue(at: 1), in: runtime)
         try String.encode(a + b, into: result, in: runtime)
       }
       runtime.global().setProperty("benchFn", value: fn)
@@ -354,7 +354,7 @@ extension JSIBenchmarks {
 
   // MARK: - Many arguments
 
-  // Bindings decode each argument through its own `JavaScriptUnownedValue`, so these show how the
+  // Bindings decode each argument through its own `JavaScriptBorrowedValue`, so these show how the
   // per-argument cost adds up in functions with longer argument lists.
 
   @Test
@@ -362,14 +362,14 @@ extension JSIBenchmarks {
     try await benchmarkCase { runtime in
       let fn = runtime.createFunction("sum") {
         (
-          this: borrowing JavaScriptUnownedValue,
+          this: borrowing JavaScriptBorrowedValue,
           arguments: consuming JavaScriptValuesBuffer,
           result: borrowing JavaScriptValue.Slot,
           runtime: borrowing JavaScriptRuntime
         ) in
         var sum = 0
         for index in 0..<8 {
-          sum += try Int.decode(arguments.unownedValue(at: index), in: runtime)
+          sum += try Int.decode(arguments.borrowedValue(at: index), in: runtime)
         }
         try Int.encode(sum, into: result, in: runtime)
       }
@@ -390,19 +390,19 @@ extension JSIBenchmarks {
     try await benchmarkCase { runtime in
       let fn = runtime.createFunction("mixed") {
         (
-          this: borrowing JavaScriptUnownedValue,
+          this: borrowing JavaScriptBorrowedValue,
           arguments: consuming JavaScriptValuesBuffer,
           result: borrowing JavaScriptValue.Slot,
           runtime: borrowing JavaScriptRuntime
         ) in
-        let a = try String.decode(arguments.unownedValue(at: 0), in: runtime)
-        let b = try Int.decode(arguments.unownedValue(at: 1), in: runtime)
-        let c = try Double.decode(arguments.unownedValue(at: 2), in: runtime)
-        let d = try Bool.decode(arguments.unownedValue(at: 3), in: runtime)
-        let e = try String?.decode(arguments.unownedValue(at: 4), in: runtime)
-        let f = try Int?.decode(arguments.unownedValue(at: 5), in: runtime)
-        let g = try Double.decode(arguments.unownedValue(at: 6), in: runtime)
-        let h = try Bool.decode(arguments.unownedValue(at: 7), in: runtime)
+        let a = try String.decode(arguments.borrowedValue(at: 0), in: runtime)
+        let b = try Int.decode(arguments.borrowedValue(at: 1), in: runtime)
+        let c = try Double.decode(arguments.borrowedValue(at: 2), in: runtime)
+        let d = try Bool.decode(arguments.borrowedValue(at: 3), in: runtime)
+        let e = try String?.decode(arguments.borrowedValue(at: 4), in: runtime)
+        let f = try Int?.decode(arguments.borrowedValue(at: 5), in: runtime)
+        let g = try Double.decode(arguments.borrowedValue(at: 6), in: runtime)
+        let h = try Bool.decode(arguments.borrowedValue(at: 7), in: runtime)
         let count = a.utf8.count + b + Int(c) + (d ? 1 : 0) + (e?.utf8.count ?? 0) + (f ?? 0) + Int(g) + (h ? 1 : 0)
         try Int.encode(count, into: result, in: runtime)
       }
