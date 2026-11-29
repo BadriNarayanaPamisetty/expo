@@ -73,7 +73,7 @@ extension JSIBenchmarks {
   @Test
   func `async host function`() async throws {
     try await benchmarkCase { runtime in
-      let fn = runtime.createAsyncFunction("asyncFn") { _, _ in
+      let fn = runtime.createAsyncFunction("asyncFn") { _, _, _ in
         return { .number(42) }
       }
       runtime.global().setProperty("benchFn", value: fn)

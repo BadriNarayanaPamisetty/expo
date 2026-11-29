@@ -91,7 +91,7 @@ public class ConcurrentFunctionDefinition<Args, FirstArgType, ReturnType>: AnyCo
     // and returns the async body. Only the converted native tuple crosses the asynchronous
     // boundary, so a call abandoned on reload leaves no JSI-owned values in its task frame.
     // Errors thrown here (including `AppContextLost`) reject the returned promise.
-    return try appContext.runtime.createAsyncFunction(name) { [weak appContext, self] this, arguments in
+    return try appContext.runtime.createAsyncFunction(name) { [weak appContext, self] this, arguments, runtime in
       guard let appContext else {
         throw Exceptions.AppContextLost()
       }
@@ -101,7 +101,7 @@ public class ConcurrentFunctionDefinition<Args, FirstArgType, ReturnType>: AnyCo
       do {
         // Promote the borrowed `this` only when the function converts it to its owner; the owning
         // value stays within the decode phase.
-        let owner: JavaScriptValue = self.takesOwner ? this.copied(in: try appContext.runtime) : .undefined()
+        let owner: JavaScriptValue = self.takesOwner ? this.copied(in: runtime) : .undefined()
         argumentsTuple = try self.decodeArguments(appContext: appContext, this: owner, arguments: arguments)
       } catch let error as Exception {
         throw FunctionCallException(self.name).causedBy(error)

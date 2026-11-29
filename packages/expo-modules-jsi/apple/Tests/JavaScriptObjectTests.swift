@@ -554,7 +554,7 @@ struct JavaScriptObjectTests {
     func `set property with async function closure`() async throws {
       try await TestRuntimeScheduler().makeRuntime().run { runtime in
         let object = JavaScriptObject(runtime)
-        object.setProperty("addAsync") { this, arguments in
+        object.setProperty("addAsync") { this, arguments, runtime in
           let sum = arguments[0].getInt() + arguments[1].getInt()
           return {
             return JavaScriptValue(runtime, sum)

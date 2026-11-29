@@ -529,16 +529,18 @@ open class JavaScriptRuntime: Equatable, Identifiable, @unchecked Sendable {
 
   /// Variant of ``HostFunctionClosure`` for host functions that return `undefined` to JS. It gets neither
   /// the result slot nor the runtime, and it skips writing the result.
-  public typealias VoidFunctionClosure =
+  public typealias VoidHostFunctionClosure =
     @JavaScriptActor (
       _ this: borrowing JavaScriptBorrowedValue,
       _ arguments: consuming JavaScriptValuesBuffer
     ) throws -> Void
 
-  /// Creates a synchronous host function from a ``VoidFunctionClosure``.
+  /// Creates a synchronous host function from a ``VoidHostFunctionClosure``.
   @_disfavoredOverload
   @JavaScriptActor
-  public func createFunction(_ name: String, _ function: sending @escaping VoidFunctionClosure) -> JavaScriptFunction {
+  public func createFunction(_ name: String, _ function: sending @escaping VoidHostFunctionClosure)
+    -> JavaScriptFunction
+  {
     return createHostFunction(name) {
       (
         this: borrowing JavaScriptBorrowedValue,
@@ -567,25 +569,29 @@ open class JavaScriptRuntime: Equatable, Identifiable, @unchecked Sendable {
   }
 
   /// The synchronous decode phase of an async host function, passed to ``createAsyncFunction(_:_:)``.
-  /// It takes the same `this` and arguments as ``HostFunctionClosure`` and returns the function's
-  /// asynchronous body (``AsyncFunctionBody``). Decode `this` and the arguments here and capture
-  /// only decoded values in the returned body: both parameters are valid only for the host call, so
-  /// nothing JSI-owned may cross the asynchronous boundary. Promote `this` with
+  /// It takes the same `this`, arguments and runtime as ``HostFunctionClosure`` and returns the
+  /// function's asynchronous body (``AsyncFunctionBody``). Decode `this` and the arguments here and
+  /// capture only decoded values in the returned body: `this` and the arguments are valid only for the
+  /// host call, so nothing JSI-owned may cross the asynchronous boundary. Promote `this` with
   /// ``JavaScriptBorrowedValue/copied(in:)`` when an owning value is needed.
-  public typealias AsyncFunctionClosure =
+  ///
+  /// Like ``HostFunctionClosure``, the closure gets the runtime, so it doesn't need to capture it. The
+  /// returned body may keep a copy of the runtime: it runs once and then releases it.
+  public typealias AsyncHostFunctionClosure =
     @JavaScriptActor (
       _ this: borrowing JavaScriptBorrowedValue,
-      _ arguments: consuming JavaScriptValuesBuffer
+      _ arguments: consuming JavaScriptValuesBuffer,
+      _ runtime: borrowing JavaScriptRuntime
     ) throws -> AsyncFunctionBody
 
-  /// The asynchronous body returned by ``AsyncFunctionClosure``. Its return value resolves the
+  /// The asynchronous body returned by ``AsyncHostFunctionClosure``. Its return value resolves the
   /// promise that the host function returned to JS.
   public typealias AsyncFunctionBody = @JavaScriptActor () async throws -> JavaScriptValue
 
-  /// Creates an asynchronous host function from the given ``AsyncFunctionClosure``.
+  /// Creates an asynchronous host function from the given ``AsyncHostFunctionClosure``.
   /// - Returns: A JavaScript function represented as a `JavaScriptFunction` that returns a promise.
   @JavaScriptActor
-  public func createAsyncFunction(_ name: String, _ function: sending @escaping AsyncFunctionClosure)
+  public func createAsyncFunction(_ name: String, _ function: sending @escaping AsyncHostFunctionClosure)
     -> JavaScriptFunction
   {
     return createHostFunction(name) { this, arguments, slot, runtime in
@@ -594,7 +600,7 @@ open class JavaScriptRuntime: Equatable, Identifiable, @unchecked Sendable {
       do {
         // Decode phase: runs synchronously within the host function call, so the arguments
         // buffer passes straight through from the JS caller instead of being copied into the task.
-        let body = try function(this, arguments)
+        let body = try function(this, arguments, runtime)
 
         // Switch to asynchronous context.
         runtime.schedule {

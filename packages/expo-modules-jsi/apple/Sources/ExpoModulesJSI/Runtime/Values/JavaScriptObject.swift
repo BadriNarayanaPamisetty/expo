@@ -427,10 +427,10 @@ public struct JavaScriptObject: JavaScriptType, Sendable, ~Copyable {
     )
   }
 
-  /// Sets a property to a host function created from a ``JavaScriptRuntime/VoidFunctionClosure``.
+  /// Sets a property to a host function created from a ``JavaScriptRuntime/VoidHostFunctionClosure``.
   @_disfavoredOverload
   @JavaScriptActor
-  public func setProperty(_ name: String, function: sending @escaping JavaScriptRuntime.VoidFunctionClosure) {
+  public func setProperty(_ name: String, function: sending @escaping JavaScriptRuntime.VoidHostFunctionClosure) {
     guard let runtime else {
       FatalError.runtimeLost()
     }
@@ -453,7 +453,7 @@ public struct JavaScriptObject: JavaScriptType, Sendable, ~Copyable {
   /// ``JavaScriptRuntime/AsyncFunctionBody`` from the closure selects this overload over the
   /// synchronous `setProperty(_:function:)` overloads.
   @JavaScriptActor
-  public func setProperty(_ name: String, function: sending @escaping JavaScriptRuntime.AsyncFunctionClosure) {
+  public func setProperty(_ name: String, function: sending @escaping JavaScriptRuntime.AsyncHostFunctionClosure) {
     guard let runtime else {
       FatalError.runtimeLost()
     }
@@ -666,14 +666,14 @@ public struct JavaScriptObject: JavaScriptType, Sendable, ~Copyable {
   // The functions take only the closure types that `@JS(symbol:)` bindings generate.
 
   /// Sets a property with a symbol key to a host function created from a
-  /// ``JavaScriptRuntime/VoidFunctionClosure``. The function is named after the symbol, as JavaScript
+  /// ``JavaScriptRuntime/VoidHostFunctionClosure``. The function is named after the symbol, as JavaScript
   /// names a method with a symbol key: the description of the symbol in brackets, such as
   /// `[Symbol.iterator]`.
   @_disfavoredOverload
   @JavaScriptActor
   public func setProperty(
     _ symbol: borrowing JavaScriptSymbol,
-    function: sending @escaping JavaScriptRuntime.VoidFunctionClosure
+    function: sending @escaping JavaScriptRuntime.VoidHostFunctionClosure
   ) {
     guard let runtime else {
       FatalError.runtimeLost()
@@ -706,7 +706,7 @@ public struct JavaScriptObject: JavaScriptType, Sendable, ~Copyable {
   @JavaScriptActor
   public func setProperty(
     _ symbol: borrowing JavaScriptSymbol,
-    function: sending @escaping JavaScriptRuntime.AsyncFunctionClosure
+    function: sending @escaping JavaScriptRuntime.AsyncHostFunctionClosure
   ) {
     guard let runtime else {
       FatalError.runtimeLost()

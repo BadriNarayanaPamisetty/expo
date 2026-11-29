@@ -1098,7 +1098,7 @@ struct JavaScriptRuntimeTests {
 
   @Test
   func `async function returns promise`() throws {
-    let fn = runtime.createAsyncFunction("asyncFn") { this, arguments in
+    let fn = runtime.createAsyncFunction("asyncFn") { this, arguments, _ in
       return {
         return JavaScriptValue(self.runtime, 42)
       }
@@ -1111,7 +1111,7 @@ struct JavaScriptRuntimeTests {
 
   @Test
   func `async function propagates promise construction failure`() throws {
-    let fn = runtime.createAsyncFunction("asyncFn") { this, arguments in
+    let fn = runtime.createAsyncFunction("asyncFn") { this, arguments, _ in
       return {
         return JavaScriptValue(self.runtime, 42)
       }
@@ -1127,7 +1127,7 @@ struct JavaScriptRuntimeTests {
   @Test
   func `async function resolves with value`() async throws {
     try await TestRuntimeScheduler().makeRuntime().run { runtime in
-      let fn = runtime.createAsyncFunction("asyncFn") { this, arguments in
+      let fn = runtime.createAsyncFunction("asyncFn") { this, arguments, _ in
         return {
           return JavaScriptValue(runtime, 42)
         }
@@ -1141,7 +1141,7 @@ struct JavaScriptRuntimeTests {
   @Test
   func `async function receives arguments`() async throws {
     try await TestRuntimeScheduler().makeRuntime().run { runtime in
-      let fn = runtime.createAsyncFunction("add") { this, arguments in
+      let fn = runtime.createAsyncFunction("add") { this, arguments, _ in
         // Decode phase: the buffer is only borrowed here and cannot escape into the body.
         let a = arguments[0].getInt()
         let b = arguments[1].getInt()
@@ -1162,7 +1162,7 @@ struct JavaScriptRuntimeTests {
         var localizedDescription: String { "something went wrong" }
       }
 
-      let fn = runtime.createAsyncFunction("failing") { this, arguments in
+      let fn = runtime.createAsyncFunction("failing") { this, arguments, _ in
         return {
           throw TestError()
         }
@@ -1181,7 +1181,7 @@ struct JavaScriptRuntimeTests {
         var localizedDescription: String { "something went wrong" }
       }
 
-      let fn = runtime.createAsyncFunction("failing") { this, arguments in
+      let fn = runtime.createAsyncFunction("failing") { this, arguments, _ in
         throw TestError()
       }
 
@@ -1197,7 +1197,7 @@ struct JavaScriptRuntimeTests {
   @Test
   func `async function callable from JavaScript`() async throws {
     try await TestRuntimeScheduler().makeRuntime().run { runtime in
-      let fn = runtime.createAsyncFunction("greet") { this, arguments in
+      let fn = runtime.createAsyncFunction("greet") { this, arguments, _ in
         let name = arguments[0].getString()
         return {
           return JavaScriptValue(runtime, "Hello, \(name)!")
@@ -1217,7 +1217,7 @@ struct JavaScriptRuntimeTests {
     // async host function tasks still queued, and the dropped task closures used to own a copy of
     // the arguments buffer (and `this`). Their `jsi::Value` destructors then ran wherever the
     // dropped closures were released, against the already destroyed Hermes runtime — the
-    // `JavaScriptValuesBuffer.deinit` use-after-free. With the two-phase `AsyncFunctionClosure`,
+    // `JavaScriptValuesBuffer.deinit` use-after-free. With the two-phase `AsyncHostFunctionClosure`,
     // the decode happens within the host call and the scheduled task captures no JSI-owned values,
     // so dropping it after teardown is harmless.
     heldSchedulerTasks.removeAll()
@@ -1234,7 +1234,7 @@ struct JavaScriptRuntimeTests {
       // The body deliberately captures nothing: a captured runtime wrapper would outlive the
       // runtime inside the dropped task and tear down its cached `jsi::PropNameID`s against freed
       // memory — a separate, pre-existing hazard of wrappers outliving their runtime.
-      let fn = schedulerRuntime.createAsyncFunction("asyncFn") { this, arguments in
+      let fn = schedulerRuntime.createAsyncFunction("asyncFn") { this, arguments, _ in
         return {
           return .undefined()
         }
