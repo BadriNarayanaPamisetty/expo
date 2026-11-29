@@ -932,7 +932,9 @@ describe(generateModulesProviderAsync, () => {
     expect(content).toContain(
       'private func lookUpDebugOnlyClass<T>(_ names: [String], as type: T.Type) -> T? {'
     );
-    expect(content).toContain('if let found = NSClassFromString(name) as? T {');
+    expect(content).toContain(
+      'if let foundClass: AnyClass = NSClassFromString(name), let found = foundClass as? T {'
+    );
     expect(content).toMatch(
       /#if DEBUG \|\| EXPO_CONFIGURATION_DEBUG\n\s*ExpoModulesCore\.log\.warn\("[^\n]*"\)\n\s*#endif/
     );

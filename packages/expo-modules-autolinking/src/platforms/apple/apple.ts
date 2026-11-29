@@ -442,10 +442,14 @@ function formatClassLookup(className: string, swiftModuleNames: string[], type: 
   return `lookUpDebugOnlyClass([${names}], as: ${type}.self)`;
 }
 
-/** Silent in Release: a debug-only package installed with CocoaPods is absent there by design. */
+/**
+ * Silent in Release: a debug-only package installed with CocoaPods is absent there by design.
+ * The class is bound as `AnyClass` before the cast to `T`: a direct `NSClassFromString(name) as? T` with
+ * `T` = `ExpoAppDelegateSubscriber.Type` crashes swift-frontend 6.4.2 with -O ("Instruction does not dominate all uses").
+ */
 const lookUpDebugOnlyClassFunction = `${indent}private func lookUpDebugOnlyClass<T>(_ names: [String], as type: T.Type) -> T? {
 ${indent.repeat(2)}for name in names {
-${indent.repeat(3)}if let found = NSClassFromString(name) as? T {
+${indent.repeat(3)}if let foundClass: AnyClass = NSClassFromString(name), let found = foundClass as? T {
 ${indent.repeat(4)}return found
 ${indent.repeat(3)}}
 ${indent.repeat(2)}}
